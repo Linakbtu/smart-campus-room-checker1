@@ -241,4 +241,15 @@ describe('checkAvailability', () => {
     expect(checkAvailability(room, CURRENT_TIME, 720, 841).available).toBe(false);
     expectRoomUnchanged(room, snapshot);
   });
+
+  it('T25: 122-minute request uses plural "minutes" in the shorten hint (AI review finding T2)', () => {
+    const room = makeDefaultRoom();
+    const snapshot = structuredClone(room);
+    const result = checkAvailability(room, CURRENT_TIME, 720, 842);
+    expect(result).toEqual({
+      available: false,
+      reason: 'Requested 122 minutes, but bookings cannot exceed 120 minutes. Shorten the booking by 2 minutes.',
+    });
+    expectRoomUnchanged(room, snapshot);
+  });
 });
