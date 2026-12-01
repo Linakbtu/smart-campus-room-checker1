@@ -53,10 +53,12 @@ export function checkAvailability(
     };
   }
 
-  if (end - start > MAX_BOOKING_LENGTH) {
+  const duration = end - start;
+  if (duration > MAX_BOOKING_LENGTH) {
+    const extra = duration - MAX_BOOKING_LENGTH;
     return {
       available: false,
-      reason: `Bookings cannot exceed ${MAX_BOOKING_LENGTH} minutes.`,
+      reason: `Requested ${duration} minutes, but bookings cannot exceed ${MAX_BOOKING_LENGTH} minutes. Shorten the booking by ${extra} minute${extra === 1 ? '' : 's'}.`,
     };
   }
 
