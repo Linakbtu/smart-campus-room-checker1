@@ -221,4 +221,35 @@ describe('checkAvailability', () => {
     expect(result).toEqual({ available: false, reason: expect.stringMatching(/valid numbers/i) });
     expectRoomUnchanged(room, snapshot);
   });
+
+  it('T23: 121-minute request gets specific feedback and data stays unchanged (Issue #2, AC2/AC5/AC6)', () => {
+    const room = makeDefaultRoom();
+    const snapshot = structuredClone(room);
+    const result = checkAvailability(room, CURRENT_TIME, 720, 841);
+    expect(result).toEqual({
+      available: false,
+      reason: 'Requested 121 minutes, but bookings cannot exceed 120 minutes. Shorten the booking by 1 minute.',
+    });
+    expectRoomUnchanged(room, snapshot);
+  });
+
+  it('T24: duration boundaries 0, 120 and 121 minutes (Issue #2, AC2)', () => {
+    const room = makeDefaultRoom();
+    const snapshot = structuredClone(room);
+    expect(checkAvailability(room, CURRENT_TIME, 720, 720).available).toBe(false);
+    expect(checkAvailability(room, CURRENT_TIME, 720, 840).available).toBe(true);
+    expect(checkAvailability(room, CURRENT_TIME, 720, 841).available).toBe(false);
+    expectRoomUnchanged(room, snapshot);
+  });
+
+  it('T25: 122-minute request uses plural "minutes" in the shorten hint (AI review finding T2)', () => {
+    const room = makeDefaultRoom();
+    const snapshot = structuredClone(room);
+    const result = checkAvailability(room, CURRENT_TIME, 720, 842);
+    expect(result).toEqual({
+      available: false,
+      reason: 'Requested 122 minutes, but bookings cannot exceed 120 minutes. Shorten the booking by 2 minutes.',
+    });
+    expectRoomUnchanged(room, snapshot);
+  });
 });
